@@ -29,25 +29,26 @@ for line in log_data.strip().split('\n'):
         # 檢查日期是否在 2025/09/18 之後 (包含當天)
         if log_time >= threshold_date:
             info_str = log_dict.get('info', '').replace("Create user ", "")
-            
-            # 使用正規表示法從 'info' 字串中提取 'account'
-            account_match = re.search(r"'account':\s*'(.*?)'", info_str)
-            if account_match:
-                account = account_match.group(1)
-                print(f"提取到 account: {account}")
 
-                # --- 更新資料庫 ---
-                # 假設您的集合中是以 'account' 作為查詢條件
-                # 將 'acedemic_year' 更新為 114
-                # result = collection.update_one(
-                #     {'account': account},
-                #     {'$set': {'acedemic_year': 114}}
-                # )
-                print(f"account: {account}")
-                # if result.matched_count > 0:
-                #     print(f"成功更新 account: {account} 的 acedemic_year 為 114")
-                # else:
-                #     print(f"在資料庫中找不到 account: {account}，未執行更新")
+            if "Create group" in info_str:
+                # 使用正規表示法從 'info' 字串中提取 'group_id'
+                group_id_match = re.search(r"'group_id':\s*'(.*?)'", info_str)
+                if group_id_match:
+                    group_id = group_id_match.group(1)
+                    print(f"提取到 group_id: {group_id}")
 
+                    # --- 更新資料庫 ---
+                    # 根據 'group_id' 作為查詢條件
+                    # 將 'acedemic_year' 更新為 114
+                    result = collection.update_one(
+                        {'group_id': group_id},
+                        {'$set': {'acedemic_year': 114}}
+                    )
+
+                    
+                    if result.matched_count > 0:
+                        print(f"成功更新 group_id: {group_id} 的 acedemic_year 為 114")
+                    else:
+                        print(f"在資料庫中找不到 group_id: {group_id}，未執行更新")
 # --- 關閉連線 ---
 client.close()
